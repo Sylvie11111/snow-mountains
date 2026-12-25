@@ -1,0 +1,2556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letters from the Valley · 桃坪羌寨旅行地图</title>
+<style>
+:root{--paper:#f8f8f8;--teal:#5f9ea0;--ink:#59574d;--muted:#938a7c;--red:#a94e41;--line:#d5c7b4}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--ink);font-family:Georgia,"Songti SC",serif;overflow:hidden}
+#stage{position:absolute;inset:0;border:0;box-shadow:none;background:transparent}
+canvas{display:block;width:100%;height:100%;touch-action:none;border:0;box-shadow:none;background:transparent}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;z-index:2;display:inline-flex;align-items:center;gap:0;transform:translate(-50%,-100%);pointer-events:auto;border:0;border-radius:10px;background:transparent;color:#353a36;font:10px/1.2 Georgia,'Times New Roman',serif;cursor:pointer;padding:0;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.pin:focus-visible{outline:1px solid #5f9ea0;outline-offset:3px}
+.pin b{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#813c37;color:#fff;font:8px Georgia,serif;font-variant-numeric:tabular-nums}
+.pin span{display:block;max-width:min(180px,calc(100vw - 48px));margin-left:-4px;padding:4px 7px 4px 9px;border:0;border-radius:0 8px 8px 0;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#353a36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin:hover,.pin:focus-visible{z-index:3}
+.pin[hidden]{display:none}
+.compass{position:absolute;right:35px;top:65px;z-index:6;width:126px;text-align:center;color:#887962;font:10px Georgia}
+.compass-dial{position:relative;width:90px;height:90px;border:1px solid #bba990;border-radius:50%;background:#faf4e8d9;box-shadow:0 3px 12px #5e4b3410;cursor:pointer;color:#84745f;padding:0}
+.compass-dial:before{content:"";position:absolute;inset:7px;border-radius:50%;background:repeating-conic-gradient(from -1deg,#ad9b80 0 2deg,transparent 2deg 15deg);mask:radial-gradient(transparent 0 65%,#000 66%);-webkit-mask:radial-gradient(transparent 0 65%,#000 66%)}
+.compass-dial:hover{background:#fff9ed}
+.compass-dial:focus-visible{outline:2px solid #a15b49;outline-offset:4px}
+.compass-direction{position:absolute;font:10px Georgia;pointer-events:none}
+.compass-n{top:10px;left:50%;transform:translateX(-50%);color:#a15b49}
+.compass-s{bottom:10px;left:50%;transform:translateX(-50%)}
+.compass-e{right:10px;top:50%;transform:translateY(-50%)}
+.compass-w{left:10px;top:50%;transform:translateY(-50%)}
+.compass-needle{position:absolute;inset:22px;display:grid;place-items:center;color:#b34736;font:37px Georgia;transform-origin:center;pointer-events:none;will-change:transform}
+.map-actions{position:absolute;left:38px;right:35px;bottom:86px;display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:6}
+.tools{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+button.tool{border:1px solid #ccbba5;border-radius:30px;background:#faf5ebdf;color:#776554;padding:9px 13px;font:11px sans-serif;cursor:pointer}
+button.tool:hover{background:#fffaf1}
+#status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#f7f0e7ed;border:1px solid var(--line);padding:16px 23px;line-height:1.8;font-size:13px;max-width:80%;text-align:center}
+@media(max-width:760px){
+     .compass{top:60px;right:25px}
+ .map-actions{left:25px;right:25px;bottom:110px;flex-direction:row;align-items:center;gap:8px}
+ .tools{flex-wrap:nowrap;gap:5px}
+ button.tool{font-size:10px;padding:9px 8px}
+  }
+.card-shade{position:fixed;inset:0;background:#302d2526;z-index:7;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.card-shade.open{opacity:1;visibility:visible}
+.info-card{position:fixed;right:28px;top:105px;width:min(320px,calc(100vw - 40px));max-height:calc(100dvh - 145px);overflow:auto;z-index:8;padding:14px;border:1px solid #fff9;border-radius:18px;background:#faf5e7d9;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 65px #40362130;transform:translateX(calc(100% + 45px));opacity:0;visibility:hidden;transition:transform .4s ease,opacity .3s,visibility .4s}
+.info-card.open{transform:translateX(0);opacity:1;visibility:visible}
+.info-card img{width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:10px;display:block;background:#d7d0bf}
+.info-card img[hidden]{display:none}
+.image-missing{height:90px;display:grid;place-items:center;border:1px dashed #c5bca8;border-radius:10px;color:#9a8e79;font-size:12px}
+.image-missing[hidden]{display:none}
+.info-card h3{font-size:23px;font-weight:400;margin:12px 0 9px;letter-spacing:1px}
+.info-card p{font-size:13px;line-height:1.95;margin:0 0 10px;color:#776d5e}
+.card-eyebrow{padding:3px 36px 13px 0;color:#a15745;font:10px sans-serif;letter-spacing:2px}
+.card-close{position:absolute;right:13px;top:10px;width:30px;height:30px;border:0;border-radius:50%;background:#fff8;color:#695d4b;font-size:23px;cursor:pointer}
+.card-caption{border-top:1px solid #cfc3ae;padding-top:10px;font-size:10px;color:#958774}
+#tourStart{position:relative;flex-shrink:0;padding:11px 17px;border:1px solid #bca58a;border-radius:25px;background:#fbf5e8ee;color:#885341;box-shadow:0 4px 15px #74604416;font:12px sans-serif;cursor:pointer}
+#tourStart:disabled{opacity:.45;cursor:wait}
+#tourStart[aria-pressed="true"]{background:#965847;color:#fff8e8}
+@media(max-width:760px){
+ .info-card{right:20px;top:145px;max-height:calc(100dvh - 240px);width:260px}
+ .info-card img{height:auto;max-height:190px}
+ .info-card h3{font-size:19px}
+ #tourStart{padding:9px 10px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .info-card,.card-shade{transition:none}
+}
+.zoom-control{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #ccbba5;border-radius:25px;background:#faf5ebdf;color:#776554;font:10px sans-serif;white-space:nowrap}
+.zoom-control output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#zoomSlider{--progress:50%;appearance:none;-webkit-appearance:none;width:125px;height:3px;border-radius:3px;background:linear-gradient(to right,#a6644f 0 var(--progress),#d2c6b3 var(--progress) 100%);cursor:pointer;margin:7px 0}
+#zoomSlider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#a6644f;border:2px solid #fff7e8;box-shadow:0 1px 4px #5f412933}
+#zoomSlider::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#a6644f;border:2px solid #fff7e8;box-shadow:0 1px 4px #5f412933}
+#zoomSlider:focus-visible{outline:2px solid #a6644f;outline-offset:7px}
+@media(max-width:760px){
+ .tools{flex-wrap:wrap;flex-shrink:1}
+ .zoom-control{order:3;margin-left:auto;padding:7px 9px;gap:6px}
+ #zoomSlider{width:100px}
+}
+</style>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+ }
+}
+</script>
+</head>
+<body>
+
+
+<main id="stage" aria-label="羌寨旅行沙盘">
+ <div class="compass">
+  <button id="compassReset" class="compass-dial" type="button" title="Reset north-up view" aria-label="Reset to north-up view">
+   <span class="compass-direction compass-n">N</span>
+   <span class="compass-direction compass-e">E</span>
+   <span class="compass-direction compass-s">S</span>
+   <span class="compass-direction compass-w">W</span>
+   <span id="compassNeedle" class="compass-needle" aria-hidden="true">↑</span>
+  </button>
+ </div>
+ <div id="labels"></div>
+ <div id="status" role="status">正在展开河谷地图……</div>
+ <div class="map-actions">
+  <button id="tourStart" type="button" aria-pressed="false" disabled>▶ Start Tour</button>
+  <div class="tools">
+   <label class="zoom-control" for="zoomSlider">
+    <span>Zoom</span>
+    <input id="zoomSlider" type="range" min="0" max="100" value="50" step="0.1" aria-label="Map zoom">
+    <output id="zoomValue" for="zoomSlider">1.50×</output>
+   </label>
+   <button class="tool" id="reset">↺ Full View</button>
+   <button class="tool" id="motion">Ⅱ Pause Wind & Water</button>
+  </div>
+ </div>
+</main>
+
+
+
+<div id="cardShade" class="card-shade" aria-hidden="true"></div>
+<section id="infoCard" class="info-card" aria-labelledby="cardTitle" aria-hidden="true" inert>
+ <button id="cardClose" class="card-close" type="button" aria-label="关闭信息卡片">×</button>
+ <div id="cardEyebrow" class="card-eyebrow"></div>
+ <img id="cardImage" alt="">
+ <div id="imageMissing" class="image-missing" hidden>照片待补充</div>
+ <h3 id="cardTitle"></h3>
+ <p id="cardDescription"></p>
+ <div id="cardCaption" class="card-caption"></div>
+</section>
+<div id="tourStatus" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<script type="module">
+const status=document.getElementById('status');
+
+try{
+const THREE=await import('three');
+const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+
+const CFG={
+ rx:44,rz:40,mountainZ:-11,
+ homes:72,shops:10,trees:420,roadY:2.1
+};
+
+const SITE={
+ bridge:{x:13},
+ plaza:{x:2.5,z:-3.25,r:2,rotation:Math.PI*1.25},
+ A:{x:-10.7,z:-18.6,w:2.8,d:1.925,y:0},
+ B:{x:-12,z:-18.6,w:3.325,d:2.175},
+ clinic:{x:16.8,z:-4.1,w:3.2,d:1.85}
+};
+
+const ROAD_Y=CFG.roadY;
+const WEST_BRIDGE={x:-34,w:1.2,len:9.2};
+const SOUTH_HOUSE={
+ x:-31.4,z:12.4,w:1.9,d:1.65,h:2.2,
+ angle:0,lift:.05,parapet:true
+};
+const SOUTH_TOWER={x:-35.3,z:13.5,h:6.4};
+const VILLAGE_SHIFT=3;
+const TOWERS=[
+ {x:12.6,z:-6.4,h:9.3},
+ {x:1.2,z:-9.8,h:9.8},
+ {x:-20.5,z:-12.6,h:9.1},
+ {x:-15.8,z:-16.5,h:9.7},
+ {x:-11.8,z:-10.6,h:9.2},
+ {x:-23,z:-7.7,h:9.4}
+].map((p,i)=>{
+ const x=p.x+VILLAGE_SHIFT;
+ return i===1?
+  {...p,x:-.5,z:-3.25}:
+  {...p,x:x<=2.5?x-3:x};
+});
+
+const targetTower=TOWERS[2];
+const label04Tower=TOWERS[1];
+const west1Tower=TOWERS[4];
+const WEST_BOUNDARY=2.5;
+const infillSites=[
+ {x:0,z:-6.6},
+ {x:2.7,z:-6.7},
+ {x:5.4,z:-6.2},
+ {x:6,z:-3.5}
+];
+
+const roadZ=x=>
+ -1.25-1.4*Math.cos(x*.075)+
+ 2.8*Math.exp(-Math.pow((x-1.8)/5.7,4));
+const riverZ=x=>roadZ(x)+5.1+.35*Math.sin(x*.14);
+const edge=t=>
+ 1+.025*Math.sin(t*7+.6)+
+ .018*Math.cos(t*11)-.012*Math.sin(t*17);
+
+function outline(t,r=1){
+ const e=edge(t)*r;
+ return {
+  x:CFG.rx*Math.cos(t)*e,
+  z:CFG.rz*Math.sin(t)*e
+ };
+}
+function islandR(x,z){
+ const t=Math.atan2(z/CFG.rz,x/CFG.rx);
+ return Math.hypot(x/CFG.rx,z/CFG.rz)/edge(t);
+}
+function clip(x,z){
+ const r=islandR(x,z);
+ return r>.995?{x:x*.995/r,z:z*.995/r}:{x,z};
+}
+function soilY(x,z){
+ const d=Math.abs(z-riverZ(x));
+ return d<2.7?.08:
+  .2+Math.max(0,-z)*.025+Math.max(0,z-5)*.055;
+}
+function terraceY(x,z){
+ const smooth=t=>{
+  t=Math.max(0,Math.min(1,t));
+  return t*t*(3-2*t);
+ };
+ const blend=
+  smooth((x+38)/2)*
+  smooth((21-x)/1.5)*
+  smooth((z+21)/2.8);
+ const soil=soilY(x,z);
+ return soil+(ROAD_Y+.14-soil)*blend;
+}
+function onTerrace(x,z){
+ return x>=-38&&x<=21&&z<=roadZ(x)-1.1&&z>=-21;
+}
+function rawMountainY(x,z){
+ const lz=z-CFG.mountainZ;
+ if(lz>0)return soilY(x,z);
+ const t=Math.atan2(lz/14,x/30);
+ const r=Math.hypot(x/30,lz/14)/edge(t);
+ if(r<.42||r>1)return soilY(x,z);
+
+ const radii=[.42,.55,.68,.82,.92,1];
+ const factors=[0,.32,.75,1,.58,0];
+ let f=0;
+ for(let i=0;i<5;i++){
+  if(r>=radii[i]&&r<=radii[i+1]){
+   const u=(r-radii[i])/(radii[i+1]-radii[i]);
+   f=factors[i]*(1-u)+factors[i+1]*u;
+   break;
+  }
+ }
+ const height=
+  7+9*Math.pow(Math.max(0,-Math.sin(t)),.6)+
+  .6*Math.cos(t*5);
+ return soilY(x,z)+height*f;
+}
+function mountainY(x,z){
+ const y=rawMountainY(x,z);
+ if(!onTerrace(x,z))return y;
+ const blend=Math.max(0,Math.min(1,-z-17.6));
+ return soilY(x,z)+(y-soilY(x,z))*blend;
+}
+function placementGroundY(x,z){
+ const oldTerrace=
+  x>=-28&&x<=21&&z<=roadZ(x)-1.1&&z>=-21;
+ return Math.max(
+  soilY(x,z),
+  oldTerrace?3.8+Math.max(0,-z-5)*.055:0,
+  rawMountainY(x,z)
+ );
+}
+const groundY=(x,z)=>Math.max(
+ soilY(x,z),
+ onTerrace(x,z)?terraceY(x,z):0,
+ mountainY(x,z)
+);
+
+const WALK=[
+ {x:SITE.A.x,z:SITE.A.z},
+ {x:-12.5,z:-18},
+ {x:-10.8,z:-17.2},
+ {x:-12.4,z:-16.4},
+ {x:-10.8,z:-15.5},
+ {x:-11.8,z:-14.8}
+];
+
+function distanceToPath(x,z){
+ let d=Infinity;
+ for(let i=1;i<WALK.length;i++){
+  const a=WALK[i-1],b=WALK[i];
+  const dx=b.x-a.x,dz=b.z-a.z;
+  const u=Math.max(0,Math.min(
+   1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)
+  ));
+  d=Math.min(d,Math.hypot(x-a.x-u*dx,z-a.z-u*dz));
+ }
+ return d;
+}
+function rng(seed){
+ return()=>{
+  seed=(seed*1664525+1013904223)>>>0;
+  return seed/4294967296;
+ };
+}
+function nearRect(x,z,p,margin=0){
+ return Math.abs(x-p.x)<p.w/2+margin&&
+  Math.abs(z-p.z)<p.d/2+margin;
+}
+
+function makePlan(){
+ const r=rng(3891),homes=[],trees=[];
+ const regions=[
+  {name:'middle',n:42,x:-7.8,w:17,z:-15.2,d:9.2},
+  {name:'old',n:30,x:-24.6,w:14,z:-17.6,d:10.8}
+ ];
+
+ for(const region of regions){
+  const start=homes.length;
+  for(
+   let attempt=0;
+   attempt<16000&&homes.length-start<region.n;
+   attempt++
+  ){
+   const originalX=region.x+VILLAGE_SHIFT+r()*region.w;
+   const x=originalX<=WEST_BOUNDARY?originalX-3:originalX;
+   const z=region.z+r()*region.d;
+   const w=1.2+r()*.42,d=1.18+r()*.38;
+   if(infillSites.some(p=>Math.hypot(x-p.x,z-p.z)<1.75))
+    continue;
+   if(
+    Math.hypot(x-SITE.plaza.x,z-SITE.plaza.z)<
+     SITE.plaza.r+.8||
+    distanceToPath(x,z)<.9
+   )continue;
+   if(TOWERS.some(t=>
+    Math.hypot(x-t.x,z-t.z)<1.5+Math.min(w,d)*.2
+   ))continue;
+   if(
+    region.name==='middle'&&
+    (Math.abs(x)<.7||Math.hypot(x-1,z+9.8)<2)
+   )continue;
+
+   const footprint=[
+    placementGroundY(x-w/2,z-d/2),
+    placementGroundY(x+w/2,z+d/2),
+    placementGroundY(x-w/2,z+d/2),
+    placementGroundY(x+w/2,z-d/2)
+   ];
+   if(Math.max(...footprint)-Math.min(...footprint)>.95)
+    continue;
+
+   const spacing=attempt<5000?.49:.44;
+   if(homes.some(p=>Math.hypot(
+    (x-p.x)/((w+p.w)*spacing),
+    (z-p.z)/((d+p.d)*spacing)
+   )<1))continue;
+
+   homes.push({
+    x,z,w,d,h:2.25+r()*.8,
+    angle:(r()-.5)*.16,
+    lift:.035+r()*.18,
+    parapet:homes.length%5<3,
+    region:region.name
+   });
+  }
+  if(homes.length-start!==region.n)
+   throw Error('House quota not met: '+region.name);
+ }
+
+ for(const p of infillSites){
+  homes.push({
+   ...p,w:1.18,d:1.12,h:1.65,angle:0,
+   lift:.04,parapet:true,region:'plaza'
+  });
+ }
+
+ const shops=Array.from({length:CFG.shops},(_,i)=>{
+  const originalX=-10.8+VILLAGE_SHIFT+i*2.4;
+  const x=originalX<=WEST_BOUNDARY?originalX-3:originalX;
+  let z=roadZ(x)-2.03;
+  for(let attempts=0;attempts<40;attempts++){
+   if(
+    Math.hypot(x-SITE.plaza.x,z-SITE.plaza.z)>
+     SITE.plaza.r+1.55&&
+    !TOWERS.some(t=>
+     Math.abs(x-t.x)<2.45&&Math.abs(z-t.z)<2.1
+    )&&
+    !homes.some(p=>
+     Math.abs(x-p.x)<(2.43+p.w)/2+.1&&
+     Math.abs(z-p.z)<(1.62+p.d)/2+.1
+    )
+   )break;
+   z-=.35;
+  }
+  return {x,z,w:2.43,d:1.62,h:2.3+(i%3)*.25};
+ });
+ const zoneCounts={};
+
+ function treeFree(x,z,size){
+  if(
+   islandR(x,z)>.96||
+   Math.abs(z-riverZ(x))<3.05||
+   Math.abs(z-roadZ(x))<1.5
+  )return false;
+  if(
+   Math.hypot(x-SITE.plaza.x,z-SITE.plaza.z)<
+    SITE.plaza.r+.45||
+   nearRect(x,z,SITE.A,.55)||
+   nearRect(x,z,SITE.B,.5)||
+   nearRect(x,z,SITE.clinic,.5)||
+   distanceToPath(x,z)<.65
+  )return false;
+  if(
+   Math.abs(x-SITE.bridge.x)<1.35&&
+   Math.abs(z-riverZ(SITE.bridge.x))<4.8
+  )return false;
+  if(
+   homes.some(p=>nearRect(x,z,p,.12))||
+   shops.some(p=>nearRect(x,z,p,.35))||
+   TOWERS.some(p=>Math.hypot(x-p.x,z-p.z)<1.55)
+  )return false;
+  return !trees.some(p=>
+   Math.hypot(x-p.x,z-p.z)<
+    (p.s+size)*(x< -9&&z< -4?.25:.32)
+  );
+ }
+
+ for(const zone of [
+  {name:'middle',n:140},
+  {name:'old',n:180},
+  {name:'mountainBelt',n:80},
+  {name:'lookout',n:20}
+ ]){
+  const start=trees.length;
+  const anchors=homes.filter(p=>p.region===zone.name);
+  for(
+   let attempt=0;
+   attempt<24000&&trees.length-start<zone.n;
+   attempt++
+  ){
+   let x,z,size;
+   if(anchors.length){
+    const p=anchors[Math.floor(r()*anchors.length)];
+    const a=r()*Math.PI*2,dist=1+r()*2.7;
+    x=p.x+Math.cos(a)*dist;
+    z=p.z+Math.sin(a)*dist;
+    size=zone.name==='old'?1.05+r()*.8:.85+r()*.7;
+   }else if(zone.name==='mountainBelt'){
+    x=-25+r()*40;
+    z=-20+r()*4.5;
+    size=1+r()*.9;
+   }else{
+    x=-36+r()*15;
+    z=12+r()*13;
+    size=.75+r()*.7;
+   }
+   if(!treeFree(x,z,size))continue;
+   trees.push({
+    x,z,s:size,pine:r()<.32,
+    color:Math.floor(r()*5),
+    zone:zone.name
+   });
+  }
+  zoneCounts[zone.name]=trees.length-start;
+ }
+
+ let ring=0;
+ for(let i=0;i<1800&&ring<36;i++){
+  const a=r()*Math.PI*2,dist=2.65+r()*1.65;
+  const x=SITE.plaza.x+Math.cos(a)*dist;
+  const z=SITE.plaza.z+Math.sin(a)*dist;
+  const size=.6+r()*.45;
+  if(treeFree(x,z,size)){
+   trees.push({
+    x,z,s:size,pine:r()<.25,
+    color:Math.floor(r()*5),zone:'plaza'
+   });
+   ring++;
+  }
+ }
+ zoneCounts.plaza=ring;
+ return {homes,trees,shops,zoneCounts};
+}
+
+const plan=makePlan(),random=rng(4120);
+const oldPlaza={x:SITE.plaza.x,z:SITE.plaza.z};
+const westRegionBoundary=west1Tower.x;
+const movedWestHomes=plan.homes.filter(p=>p.x<=westRegionBoundary);
+const movedWestTrees=plan.trees.filter(p=>p.x<=westRegionBoundary);
+for(const p of movedWestHomes)p.x-=2;
+for(const p of movedWestTrees)p.x-=2;
+SITE.plaza.x=-11.8;
+SITE.plaza.z=-6.2;
+
+const oldPlazaHouse={
+ x:oldPlaza.x,z:oldPlaza.z,w:1.2,d:1.12,h:1.65,
+ angle:0,lift:.04,parapet:true,region:'formerPlaza'
+};
+function plazaGap(p){
+ return Math.hypot(
+  p.x-SITE.plaza.x,p.z-SITE.plaza.z
+ )-(SITE.plaza.r+Math.hypot(p.w,p.d)/2+.18);
+}
+function houseConflict(p,others){
+ return plazaGap(p)<0||
+  TOWERS.some(t=>
+   Math.abs(p.x-t.x)<1.18+p.w/2+.08&&
+   Math.abs(p.z-t.z)<1.18+p.d/2+.08
+  )||
+  others.some(q=>
+   Math.abs(p.x-q.x)<(p.w+q.w)/2+.04&&
+   Math.abs(p.z-q.z)<(p.d+q.d)/2+.04
+  );
+}
+for(const p of plan.shops){
+ for(let i=0;i<60;i++){
+  if(
+   plazaGap(p)>=0&&
+   !TOWERS.some(t=>
+    Math.abs(p.x-t.x)<1.18+p.w/2+.08&&
+    Math.abs(p.z-t.z)<1.18+p.d/2+.08
+   )
+  )break;
+  p.z-=.3;
+ }
+}
+const ordered=[...plan.homes].sort((a,b)=>
+ Number(movedWestHomes.includes(a))-
+ Number(movedWestHomes.includes(b))
+);
+const settled=[];
+for(const p of ordered){
+ if(houseConflict(p,[...plan.shops,...settled,oldPlazaHouse])){
+  const origin=p.x;
+  let found=false;
+  for(let i=1;i<=180;i++){
+   p.x=origin-i*.22;
+   if(
+    islandR(p.x,p.z)<.95&&
+    !houseConflict(p,[...plan.shops,...settled,oldPlazaHouse])
+   ){
+    found=true;
+    break;
+   }
+  }
+  if(!found)throw Error('西侧住宅无法落在安全位置');
+ }
+ settled.push(p);
+}
+plan.homes.push(oldPlazaHouse);
+
+const relocateRandom=rng(141326),keptTrees=[];
+function treeFits(p){
+ if(
+  islandR(p.x,p.z)>.95||
+  Math.abs(p.z-roadZ(p.x))<1.6||
+  Math.abs(p.z-riverZ(p.x))<3.3
+ )return false;
+ if(
+  Math.hypot(p.x-SITE.plaza.x,p.z-SITE.plaza.z)<
+   SITE.plaza.r+.55
+ )return false;
+ if(
+  nearRect(p.x,p.z,SITE.clinic,.45)||
+  nearRect(p.x,p.z,SITE.A,.55)||
+  nearRect(p.x,p.z,SITE.B,.55)||
+  distanceToPath(p.x,p.z)<.65
+ )return false;
+ return ![...plan.homes,...plan.shops].some(q=>
+  nearRect(p.x,p.z,q,.15)
+ )&&!TOWERS.some(t=>
+  Math.hypot(p.x-t.x,p.z-t.z)<1.6
+ )&&!keptTrees.some(q=>
+  Math.hypot(p.x-q.x,p.z-q.z)<.35
+ );
+}
+for(const p of plan.trees){
+ if(p.zone==='plaza'){
+  let found=false;
+  for(let i=0;i<1200;i++){
+   const a=relocateRandom()*Math.PI*2;
+   const r=2.7+relocateRandom()*2.2;
+   p.x=SITE.plaza.x+Math.cos(a)*r;
+   p.z=SITE.plaza.z+Math.sin(a)*r;
+   if(treeFits(p)){
+    found=true;
+    break;
+   }
+  }
+  if(found)keptTrees.push(p);
+ }else if(treeFits(p)){
+  keptTrees.push(p);
+ }else{
+  const original=p.x;
+  for(let i=1;i<100;i++){
+   p.x=original-i*.12;
+   if(treeFits(p)){
+    keptTrees.push(p);
+    break;
+   }
+  }
+ }
+}
+plan.trees=keptTrees;
+plan.zoneCounts={};
+for(const p of keptTrees)
+ plan.zoneCounts[p.zone]=(plan.zoneCounts[p.zone]||0)+1;
+
+window.westRelocation={
+ tower:{x:west1Tower.x,z:west1Tower.z},
+ plaza:{...SITE.plaza},
+ movedHomes:movedWestHomes.length,
+ movedTrees:movedWestTrees.length
+};
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene();
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,alpha:true
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x000000,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const INITIAL_COVERAGE=0.60;
+const ZOOM_MIN=0.5;
+const ZOOM_MAX=2.5;
+const INITIAL_ZOOM=(ZOOM_MIN+ZOOM_MAX)/2;
+const camera=new THREE.OrthographicCamera(
+ -1,1,1,-1,.1,260
+);
+camera.zoom=INITIAL_ZOOM;
+camera.position.set(0,62,83);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,4,0);
+controls.enablePan=false;
+controls.enableDamping=true;
+controls.dampingFactor=.065;
+controls.minZoom=ZOOM_MIN;
+controls.maxZoom=ZOOM_MAX;
+controls.minPolarAngle=.3;
+controls.maxPolarAngle=1.38;
+controls.update();
+
+scene.add(new THREE.AmbientLight(0xf0ede6,1.2));
+const sun=new THREE.DirectionalLight(0xffeed8,1.65);
+sun.position.set(-42,65,42);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{
+ left:-65,right:65,top:65,bottom:-60,near:1,far:200
+});
+sun.shadow.bias=-.0003;
+sun.shadow.normalBias=.035;
+scene.add(sun);
+
+const world=new THREE.Group();
+scene.add(world);
+const cache=new Map();
+
+function mat(c){
+ if(!cache.has(c)){
+  cache.set(c,new THREE.MeshLambertMaterial({
+   color:c,flatShading:true
+  }));
+ }
+ return cache.get(c);
+}
+function addMesh(g,m,parent=world){
+ const o=new THREE.Mesh(g,typeof m==='number'?mat(m):m);
+ o.castShadow=true;
+ o.receiveShadow=true;
+ parent.add(o);
+ return o;
+}
+function box(w,h,d,x,y,z,m,parent=world){
+ const o=addMesh(new THREE.BoxGeometry(w,h,d),m,parent);
+ o.position.set(x,y,z);
+ if(Math.min(w,h,d)<.03)o.castShadow=false;
+ return o;
+}
+function beam(a,b,width,c,parent=world){
+ const delta=b.clone().sub(a);
+ const o=box(width,delta.length(),width,0,0,0,c,parent);
+ o.position.copy(a).add(b).multiplyScalar(.5);
+ o.quaternion.setFromUnitVectors(V(0,1,0),delta.normalize());
+ return o;
+}
+function facetMesh(vertices,palette){
+ const colors=[];
+ for(let i=0;i<vertices.length;i+=9){
+  const c=new THREE.Color(
+   palette[Math.floor(random()*palette.length)]
+  );
+  for(let j=0;j<3;j++)colors.push(c.r,c.g,c.b);
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute(
+  'position',new THREE.Float32BufferAttribute(vertices,3)
+ );
+ g.setAttribute(
+  'color',new THREE.Float32BufferAttribute(colors,3)
+ );
+ g.computeVertexNormals();
+ return addMesh(g,new THREE.MeshLambertMaterial({
+  vertexColors:true,
+  flatShading:true,
+  side:THREE.DoubleSide
+ }));
+}
+function tri(v,a,b,c){v.push(...a,...b,...c)}
+
+function createBase(){
+ const n=128,rings=[],v=[];
+ for(let j=0;j<4;j++){
+  const ring=[];
+  for(let i=0;i<n;i++){
+   const p=outline(
+    i/n*Math.PI*2,[1,1.012,.98,.92][j]
+   );
+   ring.push([
+    p.x,
+    j===0?
+     soilY(p.x,p.z):
+     [-1,-.45,-1.5,-2.45][j]-random()*.3,
+    p.z
+   ]);
+  }
+  rings.push(ring);
+ }
+ for(let j=0;j<3;j++){
+  for(let i=0;i<n;i++){
+   const k=(i+1)%n;
+   tri(v,rings[j][i],rings[j+1][i],rings[j][k]);
+   tri(v,rings[j][k],rings[j+1][i],rings[j+1][k]);
+  }
+ }
+ for(let i=0;i<n;i++){
+  tri(v,rings[3][i],[0,-2.7,0],rings[3][(i+1)%n]);
+ }
+ facetMesh(v,[0x8d8878,0xa49a83,0x797c70,0xb0a18c]);
+
+ const g=[],grid=[];
+ for(let j=0;j<=26;j++){
+  const row=[];
+  for(let i=0;i<n;i++){
+   const p=outline(i/n*Math.PI*2,j/26);
+   row.push([p.x,soilY(p.x,p.z),p.z]);
+  }
+  grid.push(row);
+ }
+ for(let j=0;j<26;j++){
+  for(let i=0;i<n;i++){
+   const k=(i+1)%n;
+   tri(g,grid[j][i],grid[j][k],grid[j+1][i]);
+   tri(g,grid[j][k],grid[j+1][k],grid[j+1][i]);
+  }
+ }
+ facetMesh(g,[0xb6ad8e,0xbdb396,0xaaa58b,0xc1b89d]);
+}
+createBase();
+
+const mountainMeshes=[];
+function createMountains(){
+ const v=[],grid=[],n=128;
+ for(let i=0;i<=n;i++){
+  const t=-Math.PI+i/n*Math.PI,row=[];
+  for(let j=0;j<=18;j++){
+   const r=.42+j/18*.58,e=edge(t)*r;
+   const x=30*Math.cos(t)*e;
+   const z=14*Math.sin(t)*e+CFG.mountainZ;
+   row.push([x,mountainY(x,z),z]);
+  }
+  grid.push(row);
+ }
+ for(let i=0;i<n;i++){
+  for(let j=0;j<18;j++){
+   tri(v,grid[i][j],grid[i+1][j],grid[i][j+1]);
+   tri(v,grid[i+1][j],grid[i+1][j+1],grid[i][j+1]);
+  }
+ }
+ mountainMeshes.push(facetMesh(v,[
+  0x666a63,0x74776f,0x838177,0x909085,0x77796f
+ ]));
+}
+createMountains();
+
+function strip(center,width,y,color){
+ const v=[],idx=[],n=340;
+ for(let i=0;i<=n;i++){
+  const x=-CFG.rx*1.04+CFG.rx*2.08*i/n;
+  for(const side of [-1,1]){
+   const p=clip(x,center(x)+side*width/2);
+   v.push(
+    p.x,typeof y==='function'?y(p.x,p.z):y,p.z
+   );
+  }
+  if(i<n){
+   const k=i*2;
+   idx.push(k,k+1,k+2,k+1,k+3,k+2);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+ g.setIndex(idx);
+ g.computeVertexNormals();
+ const o=addMesh(g,color);
+ o.material=o.material.clone();
+ o.material.side=THREE.DoubleSide;
+ return o;
+}
+strip(riverZ,6.35,.14,0xaaa894);
+strip(riverZ,5.4,.265,0x365e5e);
+
+function stoneTexture(){
+ const c=document.createElement('canvas');
+ c.width=c.height=512;
+ const x=c.getContext('2d');
+ x.fillStyle='#7d8077';
+ x.fillRect(0,0,512,512);
+ const colors=[
+  '#b8bab0','#c9c7b9','#a6aca3','#d1ccbd','#aeb4ab'
+ ];
+ for(let row=0;row<20;row++){
+  let p=-(row%2)*24;
+  while(p<512){
+   const w=24+random()*40,h=20+random()*4;
+   x.fillStyle=colors[Math.floor(random()*5)];
+   x.beginPath();
+   x.moveTo(p+2,row*26+2);
+   x.lineTo(p+w-3,row*26+1);
+   x.lineTo(p+w,row*26+h-1);
+   x.lineTo(p+3,row*26+h);
+   x.closePath();
+   x.fill();
+   p+=w;
+  }
+ }
+ const t=new THREE.CanvasTexture(c);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;
+ t.colorSpace=THREE.SRGBColorSpace;
+ return t;
+}
+const stoneMap=stoneTexture(),stoneCache=new Map();
+function stone(w,h,tint=0xe3e5db){
+ const key=[
+  Math.round(w*4),Math.round(h*4),tint
+ ].join(':');
+ if(!stoneCache.has(key)){
+  const t=stoneMap.clone();
+  t.repeat.set(w*.55,h*.55);
+  t.needsUpdate=true;
+  stoneCache.set(key,new THREE.MeshLambertMaterial({
+   map:t,color:tint
+  }));
+ }
+ return stoneCache.get(key);
+}
+
+function createTerraceAndRoad(){
+ const vertices=[],nx=100,nz=26,grid=[];
+ for(let i=0;i<=nx;i++){
+  const x=-38+59*i/nx,row=[];
+  for(let j=0;j<=nz;j++){
+   const z=(roadZ(x)-1.1)*(1-j/nz)-21*j/nz;
+   const p=clip(x,z);
+   row.push([p.x,terraceY(p.x,p.z),p.z]);
+  }
+  grid.push(row);
+ }
+ for(let i=0;i<nx;i++){
+  for(let j=0;j<nz;j++){
+   tri(vertices,grid[i][j],grid[i+1][j],grid[i][j+1]);
+   tri(vertices,grid[i+1][j],grid[i+1][j+1],grid[i][j+1]);
+  }
+ }
+ facetMesh(vertices,[
+  0xa5a68b,0xb3b195,0x999f87,0xb9b59a
+ ]);
+
+ const roadPoints=[];
+ for(let x=-CFG.rx*1.04;x<=CFG.rx*1.04;x+=.38){
+  const z=roadZ(x);
+  const angle=-Math.atan(
+   (roadZ(x+.03)-roadZ(x-.03))/.06
+  );
+  if([-1,1].some(dx=>[-1,1].some(dz=>
+   islandR(
+    x+dx*.21*Math.cos(angle)+dz*1.2*Math.sin(angle),
+    z-dx*.21*Math.sin(angle)+dz*1.2*Math.cos(angle)
+   )>.999
+  )))continue;
+  roadPoints.push({x,z,angle});
+  const wall=box(
+   .42,ROAD_Y-.14,2.32,x,(ROAD_Y+.14)/2,z,
+   stone(.42,ROAD_Y-.14,0x8e988e)
+  );
+  wall.rotation.y=angle;
+  const cap=box(.42,.14,2.4,x,ROAD_Y-.01,z,0xb3b8a5);
+  cap.rotation.y=angle;
+  const road=box(.42,.08,2.06,x,ROAD_Y+.1,z,0x646e68);
+  road.rotation.y=angle;
+ }
+ for(let i=0;i<roadPoints.length;i++){
+  const p=roadPoints[i];
+  if(i%3===0){
+   const dash=box(
+    .5,.012,.04,p.x,ROAD_Y+.147,p.z,0xd0c7aa
+   );
+   dash.rotation.y=p.angle;
+  }
+  if(
+   i%2||
+   Math.abs(p.x-SITE.bridge.x)<1.35||
+   Math.abs(p.x-WEST_BRIDGE.x)<.85
+  )continue;
+  box(
+   .035,.44,.035,p.x,ROAD_Y+.34,
+   p.z+1.11,0x7a806c
+  );
+  if(i+2<roadPoints.length){
+   const q=roadPoints[i+2];
+   beam(
+    V(p.x,ROAD_Y+.55,p.z+1.11),
+    V(q.x,ROAD_Y+.55,q.z+1.11),
+    .035,0x8b907a
+   );
+  }
+ }
+ window.roadMetrics={
+  height:ROAD_Y,
+  west:roadPoints[0].x,
+  east:roadPoints.at(-1).x
+ };
+}
+createTerraceAndRoad();
+
+const rockGeo=new THREE.DodecahedronGeometry(1,0);
+const foams=[];
+function rock(x,z,s,y=.17){
+ const o=addMesh(rockGeo,
+  [0x8e968b,0xa9ab9e,0x7d877e][Math.floor(random()*3)]
+ );
+ o.position.set(x,y,z);
+ o.scale.set(
+  s*(.8+random()*.7),
+  s*(.45+random()*.35),
+  s*(.8+random()*.6)
+ );
+ o.rotation.set(random()*.2,random()*6,random()*.2);
+ return o;
+}
+for(const side of [-1,1]){
+ for(let i=0;i<270;i++){
+  const x=(random()*2-1)*42;
+  const z=riverZ(x)+side*(2.35+random()*.85);
+  if(islandR(x,z)>.975)continue;
+  rock(x,z,.08+random()*.34);
+ }
+}
+for(let i=0;i<110;i++){
+ const x=(random()*2-1)*41;
+ const z=riverZ(x)+(random()-.5)*4.6;
+ if(islandR(x,z)>.96||Math.abs(x-SITE.bridge.x)<.8)
+  continue;
+ const s=.16+random()*.32;
+ rock(x,z,s);
+ for(let j=0;j<3;j++){
+  const a=random()*6;
+  const fx=x+Math.cos(a)*s;
+  const fz=z+Math.sin(a)*s*.7;
+  const f=box(
+   .13+random()*.18,.014,.04+random()*.04,
+   fx,.3,fz,0xe6efea
+  );
+  f.castShadow=false;
+  f.receiveShadow=false;
+  f.rotation.y=a;
+  foams.push({o:f,x:fx,z:fz,phase:random()*6});
+ }
+}
+for(const side of [-1,1]){
+ for(let x=-42;x<42;x+=.7){
+  const z=riverZ(x)+side*3.13;
+  if(islandR(x,z)>.95)continue;
+  const top=soilY(x,z)+.16;
+  const a=-Math.atan(
+   (riverZ(x+.04)-riverZ(x-.04))/.08
+  );
+  const o=box(
+   .73,top-.08,.24,x,(top+.08)/2,z,
+   stone(.73,top-.08)
+  );
+  o.rotation.y=a;
+  const cap=box(.75,.06,.3,x,top+.02,z,0xb8baa9);
+  cap.rotation.y=a;
+ }
+}
+
+const flags=[];
+function flag(x,y,z,s=1,parent=world){
+ box(
+  .025*s,1.05*s,.025*s,x,y+.525*s,z,
+  0x71654f,parent
+ );
+ const o=addMesh(
+  new THREE.PlaneGeometry(.68*s,.27*s,10,2),
+  new THREE.MeshLambertMaterial({
+   color:0xb54e3d,side:THREE.DoubleSide
+  }),
+  parent
+ );
+ o.position.set(x+.34*s,y+.85*s,z);
+ flags.push({o,s,phase:random()*6});
+}
+function windowPane(g,x,y,z,w=.23,h=.32){
+ box(w+.08,h+.07,.035,x,y,z,0x6a6e5e,g);
+ box(w,h,.045,x,y,z+.012,0x35423b,g);
+ box(w+.13,.035,.1,x,y+h/2+.04,z+.03,0xc3c4b4,g);
+}
+function parapet(g,w,d,h){
+ for(const side of [-1,1]){
+  box(w+.15,.2,.09,0,h+.15,side*d/2,0xb8beaf,g);
+  box(.09,.2,d+.15,side*w/2,h+.15,0,0xb8beaf,g);
+ }
+}
+
+function createHouse(p){
+ const foot=[
+  groundY(p.x-p.w/2,p.z-p.d/2),
+  groundY(p.x+p.w/2,p.z+p.d/2),
+  groundY(p.x-p.w/2,p.z+p.d/2),
+  groundY(p.x+p.w/2,p.z-p.d/2)
+ ];
+ const base=Math.max(...foot)+(onTerrace(p.x,p.z)?0:p.lift);
+ const bottom=Math.min(...foot)-.08;
+ const g=new THREE.Group();
+ g.position.set(p.x,base,p.z);
+ g.rotation.y=p.angle;
+ world.add(g);
+
+ box(
+  p.w,p.h,p.d,0,p.h/2,0,
+  stone(
+   p.w,p.h,
+   [0xe4e6dd,0xd6dfd8,0xdfddcf][Math.floor(random()*3)]
+  ),
+  g
+ );
+ box(p.w+.1,.09,p.d+.1,0,p.h,0,0xb4b9a9,g);
+ if(p.parapet){
+  parapet(g,p.w,p.d,p.h);
+ }else{
+  const roof=new THREE.Group();
+  roof.position.y=p.h+.18;
+  roof.rotation.x=(random()>.5?1:-1)*.1;
+  g.add(roof);
+  box(
+   p.w+.18,.065,p.d+.18,0,0,0,
+   random()<.4?0x826157:0x69736b,roof
+  );
+ }
+ for(let y=.65;y<p.h-.25;y+=.8){
+  for(let x=-p.w/2+.32;x<p.w/2-.12;x+=.52){
+   windowPane(g,x,y,p.d/2+.02);
+  }
+ }
+ for(let y=.75;y<p.h-.25;y+=.9){
+  box(.025,.25,.18,p.w/2+.02,y,0,0x3b4840,g);
+ }
+ box(
+  .32,.53,.035,-p.w*.12,.265,
+  p.d/2+.025,0x776b54,g
+ );
+
+ if(random()<.35){
+  const y=1.15,w=p.w*.75;
+  box(w,.08,.4,0,y,p.d/2+.17,0x7b735f,g);
+  box(w,.035,.03,0,y+.4,p.d/2+.35,0x676451,g);
+  for(let x=-w/2;x<=w/2+.01;x+=w/6){
+   box(.025,.4,.025,x,y+.2,p.d/2+.35,0x827d67,g);
+  }
+ }
+ box(
+  p.w+.04,base-bottom,p.d+.04,
+  0,-(base-bottom)/2,0,
+  stone(p.w,Math.max(.2,base-bottom)),g
+ );
+}
+plan.homes.forEach(createHouse);
+
+function createTower(p){
+ const foot=[
+  groundY(p.x-1.1,p.z-1.1),
+  groundY(p.x+1.1,p.z+1.1),
+  groundY(p.x-1.1,p.z+1.1),
+  groundY(p.x+1.1,p.z-1.1)
+ ];
+ const base=Math.max(...foot)+(onTerrace(p.x,p.z)?0:.02);
+ const bottom=Math.min(...foot)-.08;
+ const g=new THREE.Group();
+ g.position.set(p.x,base,p.z);
+ world.add(g);
+
+ const geo=new THREE.BoxGeometry(1,p.h,1);
+ const a=geo.attributes.position;
+ for(let i=0;i<a.count;i++){
+  const w=2.15-(a.getY(i)+p.h/2)/p.h*.62;
+  a.setX(i,a.getX(i)*w);
+  a.setZ(i,a.getZ(i)*w);
+ }
+ geo.computeVertexNormals();
+ const body=addMesh(geo,stone(1.95,p.h),g);
+ body.position.y=p.h/2;
+ box(
+  2.32,base-bottom,2.32,0,-(base-bottom)/2,0,
+  stone(2.32,Math.max(.2,base-bottom)),g
+ );
+
+ for(let i=0;i<10;i++){
+  const y=.7+i*(p.h-1)/10;
+  const w=2.15-y/p.h*.62;
+  const offset=(i%3-1)*.16;
+  for(const side of [-1,1]){
+   box(
+    .18,.3,.026,offset,y,
+    side*(w/2+.015),0x354138,g
+   );
+   box(
+    .026,.3,.18,side*(w/2+.015),y,
+    -offset,0x354138,g
+   );
+  }
+ }
+ box(1.84,.14,1.84,0,p.h+.02,0,0xc3c3b1,g);
+ parapet(g,1.64,1.64,p.h+.08);
+ flag(-.18,p.h+.4,0,.95,g);
+}
+TOWERS.forEach(createTower);
+
+function createShop(p,i){
+ const y=groundY(p.x,p.z),g=new THREE.Group();
+ g.position.set(p.x,y,p.z);
+ g.rotation.y=-Math.atan(
+  (roadZ(p.x+.1)-roadZ(p.x-.1))/.2
+ );
+ world.add(g);
+ box(p.w,p.h,p.d,0,p.h/2,0,stone(p.w,p.h),g);
+ box(p.w+.16,.12,p.d+.13,0,p.h,0,0xbabdad,g);
+ parapet(g,p.w,p.d,p.h);
+ for(const x of [-.62,0,.62]){
+  box(.51,.9,.04,x,.48,p.d/2+.025,0x334039,g);
+  box(.018,.88,.025,x,.48,p.d/2+.055,0xa5a896,g);
+ }
+ for(const x of [-.55,.55]){
+  windowPane(g,x,1.65,p.d/2+.025,.34,.38);
+ }
+ box(
+  p.w+.08,.24,.09,0,1.16,p.d/2+.05,
+  [0x766957,0x6c7b70,0x8c6d5a][i%3],g
+ );
+ const awning=box(
+  p.w+.16,.06,.38,0,1.02,p.d/2+.18,
+  0x8b8170,g
+ );
+ awning.rotation.x=.12;
+}
+plan.shops.forEach(createShop);
+
+function createClinic(){
+ const p=SITE.clinic,y=groundY(p.x,p.z),h=5.15;
+ const g=new THREE.Group();
+ g.position.set(p.x,y,p.z);
+ world.add(g);
+ box(p.w,h,p.d,0,h/2,0,stone(p.w,h),g);
+ for(const side of [-1,1]){
+  box(
+   .5,h+.3,p.d+.14,
+   side*(p.w/2-.18),(h+.3)/2,0,
+   0x925e4c,g
+  );
+ }
+ box(p.w+.22,.18,p.d+.22,0,h,0,0xd1ccba,g);
+ box(p.w*.72,.65,p.d*.65,0,h+.35,0,0x8b584a,g);
+ for(let row=0;row<4;row++){
+  for(let col=-1;col<=1;col++){
+   windowPane(g,col*.68,.7+row*.88,p.d/2+.02,.35,.49);
+  }
+ }
+ return V(p.x,y+h+.95,p.z);
+}
+const clinicAnchor=createClinic();
+
+function createCoveredBridge(){
+ const x=SITE.bridge.x,z=riverZ(x);
+ const len=9.2,width=1.45,y=ROAD_Y+.14;
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ world.add(g);
+ box(width,.2,len,0,0,0,0x776a55,g);
+
+ for(const side of [-1,1]){
+  for(let zz=-len/2+.15;zz<len/2;zz+=.74){
+   box(.12,1.5,.12,side*.61,.84,zz,0x91493b,g);
+  }
+  box(.08,.07,len,side*.62,.67,0,0x9a5743,g);
+  for(let zz=-len/2+.1;zz<len/2;zz+=.19){
+   box(.026,.34,.026,side*.62,.48,zz,0x95634b,g);
+  }
+  box(.1,.12,len+.15,side*.62,1.56,0,0x784d3b,g);
+ }
+ const half=.98,rise=.4;
+ const tilt=Math.atan2(rise,half);
+ const slope=Math.hypot(half,rise);
+ for(const side of [-1,1]){
+  const roof=box(
+   slope,.08,len+.55,side*half/2,1.8,0,
+   0x5d665e,g
+  );
+  roof.rotation.z=-side*tilt;
+  for(let zz=-len/2-.2;zz<len/2+.25;zz+=.2){
+   const rib=box(
+    slope,.022,.019,side*half/2,1.85,zz,
+    0x737b70,g
+   );
+   rib.rotation.z=-side*tilt;
+  }
+ }
+ box(.1,.12,len+.6,0,2.02,0,0x6d776a,g);
+ for(const side of [-1,1]){
+  box(
+   1,y-.1,.5,0,-(y-.1)/2,side*3.2,
+   stone(1,y-.1),g
+  );
+ }
+ return V(x,y+2.3,z);
+}
+const bridgeAnchor=createCoveredBridge();
+
+function createWestWoodBridge(){
+ const p=WEST_BRIDGE,x=p.x,z=riverZ(x),y=ROAD_Y+.14;
+ const g=new THREE.Group();
+ g.position.set(x,y,z);
+ world.add(g);
+ box(p.w,.12,p.len,0,0,0,0x74634d,g);
+ for(let zz=-p.len/2;zz<=p.len/2;zz+=.16){
+  box(p.w,.025,.025,0,.073,zz,0x978367,g);
+ }
+ for(const side of [-1,1]){
+  box(.045,.045,p.len,side*p.w/2,.6,0,0x6c5d49,g);
+  for(let zz=-p.len/2;zz<=p.len/2;zz+=.5){
+   box(.04,.66,.04,side*p.w/2,.28,zz,0x79664e,g);
+   box(.025,.025,.34,side*p.w/2,.3,zz,0x79664e,g);
+  }
+  for(const zz of [-3.4,3.4]){
+   const bottom=groundY(x+side*.4,z+zz);
+   beam(
+    V(x+side*.4,bottom,z+zz),
+    V(x+side*.4,y,z+zz),
+    .09,0x6d604b
+   );
+  }
+ }
+ const end=z+p.len/2;
+ const landing=end+2;
+ const ground=groundY(x,landing);
+ for(let i=0;i<16;i++){
+  const t=(i+.5)/16;
+  const h=y+(ground+.06-y)*t;
+  box(p.w,.1,2/16+.02,x,h,end+2*t,0x79664f);
+ }
+ for(const destination of [SOUTH_HOUSE,SOUTH_TOWER]){
+  const start=V(x,ground+.045,landing);
+  const end=V(
+   destination.x,
+   groundY(destination.x,destination.z)+.045,
+   destination.z
+  );
+  const path=box(
+   .65,.06,start.distanceTo(end),0,0,0,0x99937b
+  );
+  path.position.copy(start).add(end).multiplyScalar(.5);
+  path.quaternion.setFromUnitVectors(
+   V(0,0,1),end.clone().sub(start).normalize()
+  );
+ }
+ return V(x,y+.9,z);
+}
+const westWoodBridgeAnchor=createWestWoodBridge();
+createHouse(SOUTH_HOUSE);
+createTower(SOUTH_TOWER);
+
+function createPlaza(){
+ const p=SITE.plaza,points=[];
+ for(let j=0;j<=8;j++){
+  for(let i=0;i<=48;i++){
+   const a=Math.PI+i/48*Math.PI;
+   const r=p.r*j/8;
+   const lx=r*Math.cos(a),lz=-r*Math.sin(a);
+   const x=p.x+lx*Math.cos(p.rotation)+lz*Math.sin(p.rotation);
+   const z=p.z-lx*Math.sin(p.rotation)+lz*Math.cos(p.rotation);
+   points.push(groundY(x,z));
+  }
+ }
+ const low=Math.min(...points);
+ p.base=Math.max(...points)+.035;
+ for(let i=-1;i<8;i++){
+  const r=i<0?p.r:p.r-i*.205;
+  const h=i<0?p.base-low+.06:.07+i*.085;
+  const shape=new THREE.Shape();
+  shape.moveTo(-r,0);
+  shape.absarc(0,0,r,Math.PI,Math.PI*2,false);
+  shape.lineTo(-r,0);
+  const g=new THREE.ExtrudeGeometry(shape,{
+   depth:h,bevelEnabled:false,curveSegments:56
+  });
+  g.rotateX(-Math.PI/2);
+  const step=addMesh(g,i%2?0xb6b3a1:0xcec8b6);
+  step.position.set(p.x,i<0?low-.06:p.base,p.z);
+  step.rotation.y=p.rotation;
+ }
+ return V(p.x,p.base+.95,p.z);
+}
+const plazaAnchor=createPlaza();
+
+function createViaduct(){
+ const controlPoints=VIADUCT;
+ const height=3.2,width=2.2,pierCount=28;
+ const curve=new THREE.CatmullRomCurve3(
+  controlPoints.map(([x,z])=>V(x,height,z))
+ );
+ const count=128,points=curve.getPoints(count);
+ const vertices=[],indices=[];
+ let minX=Infinity;
+ let minSouthClearance=Infinity;
+ let maxBaseRadius=0;
+
+ for(let i=0;i<=count;i++){
+  const tangent=curve.getTangent(i/count);
+  const normal=V(tangent.z,0,-tangent.x).normalize();
+  for(const side of [-1,1]){
+   let x=points[i].x+normal.x*width*.5*side;
+   let z=points[i].z+normal.z*width*.5*side;
+   const r=islandR(x,z);
+   if(r>.999){
+    x*=.999/r;
+    z*=.999/r;
+   }
+   minX=Math.min(minX,x);
+   minSouthClearance=Math.min(
+    minSouthClearance,z-riverZ(x)
+   );
+   maxBaseRadius=Math.max(maxBaseRadius,islandR(x,z));
+   if(
+    x<=SITE.bridge.x||
+    z<=riverZ(x)+SOUTH_BANK_OFFSET
+   ){
+    throw Error(
+     'Viaduct must remain east of the bridge and south of the river'
+    );
+   }
+   vertices.push(x,height,z);
+  }
+  if(i<count){
+   const k=i*2;
+   indices.push(k,k+1,k+2,k+1,k+3,k+2);
+  }
+ }
+ if(maxBaseRadius>1.001){
+  throw Error('Elevated road exceeds the island boundary');
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute(
+  'position',new THREE.Float32BufferAttribute(vertices,3)
+ );
+ geometry.setIndex(indices);
+ geometry.computeVertexNormals();
+ addMesh(geometry,new THREE.MeshLambertMaterial({
+  color:0xe4e4d9,side:THREE.DoubleSide
+ }));
+
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  const slab=box(
+   width+.04,.2,a.distanceTo(b)+.025,
+   (a.x+b.x)/2,height-.11,(a.z+b.z)/2,
+   0xd5d8cf
+  );
+  slab.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
+  const angle=slab.rotation.y;
+  for(const dx of [-1,1]){
+   for(const dz of [-1,1]){
+    const lx=dx*(width+.04)/2;
+    const lz=dz*(a.distanceTo(b)+.025)/2;
+    checkSouthLand(
+     (a.x+b.x)/2+lx*Math.cos(angle)+lz*Math.sin(angle),
+     (a.z+b.z)/2-lx*Math.sin(angle)+lz*Math.cos(angle)
+    );
+   }
+  }
+ }
+
+ let columns=0,minPierHeight=Infinity;
+ for(let i=0;i<=pierCount;i++){
+  const u=.04+.90*i/pierCount;
+  const p=curve.getPoint(u),t=curve.getTangent(u);
+  const normal=V(t.z,0,-t.x).normalize();
+  for(const side of [-1,1]){
+   const x=p.x+normal.x*width*.29*side;
+   const z=p.z+normal.z*width*.29*side;
+   for(const dx of [-.21,.21]){
+    for(const dz of [-.21,.21]){
+     checkSouthLand(x+dx,z+dz);
+     if(islandR(x+dx,z+dz)>1){
+      throw Error('桥墩底座超出沙盘陆地');
+     }
+    }
+   }
+   const base=groundY(x,z);
+   const h=height-.22-base;
+   if(h<=.25){
+    throw Error('Elevated road intersects terrain');
+   }
+   const column=addMesh(
+    new THREE.CylinderGeometry(.105,.15,h,8),
+    0xe0e2d8
+   );
+   column.position.set(x,base+h/2,z);
+   box(.42,.1,.42,x,base+.025,z,0xc7ccc1);
+   columns++;
+   minPierHeight=Math.min(minPierHeight,h);
+  }
+ }
+
+ for(let i=2;i<count;i+=6){
+  const p=points[i],t=curve.getTangent(i/count);
+  const dash=box(
+   .035,.012,.56,p.x,height+.012,p.z,0xaaa995
+  );
+  dash.rotation.y=Math.atan2(t.x,t.z);
+ }
+ for(const side of [-1,1]){
+  for(let i=1;i<points.length;i++){
+   const p=points[i],q=points[i-1];
+   const t=curve.getTangent(i/count);
+   const normal=V(t.z,0,-t.x).normalize()
+    .multiplyScalar((width*.5-.035)*side);
+   beam(
+    q.clone().add(normal).add(V(0,.23,0)),
+    p.clone().add(normal).add(V(0,.23,0)),
+    .04,0xf0efe3
+   );
+  }
+ }
+
+ let previous=0,inflections=0;
+ for(let i=1;i<points.length-1;i++){
+  const a=points[i-1],b=points[i],c=points[i+1];
+  const cross=
+   (b.x-a.x)*(c.z-b.z)-
+   (b.z-a.z)*(c.x-b.x);
+  const sign=Math.abs(cross)>1e-7?Math.sign(cross):0;
+  if(sign&&previous&&sign!==previous)inflections++;
+  if(sign)previous=sign;
+ }
+ if(inflections<1){
+  throw Error('The viaduct must have an S-shaped bend');
+ }
+
+ return {
+  anchor:curve.getPoint(.5).add(V(0,.8,0)),
+  metrics:{
+   height,width,columns,minPierHeight,minX,
+   minSouthClearance,maxBaseRadius,inflections,
+   controlPoints
+  }
+ };
+}
+
+function eastEdge(z){
+ let lo=32,hi=48;
+ for(let i=0;i<48;i++){
+  const x=(lo+hi)/2;
+  if(islandR(x,z)<.997)lo=x;
+  else hi=x;
+ }
+ return (lo+hi)/2;
+}
+const SOUTH_SHIFT=3;
+const SOUTH_BANK_OFFSET=3.5;
+function checkSouthLand(x,z){
+ if(z<=riverZ(x)+SOUTH_BANK_OFFSET){
+  throw Error('06高架桥必须全部位于南岸陆地');
+ }
+}
+const viaductEndZ=riverZ(40)+6+SOUTH_SHIFT;
+const VIADUCT=[
+ [14,riverZ(14)+4.8+SOUTH_SHIFT],
+ [17,riverZ(17)+7+SOUTH_SHIFT],
+ [20,riverZ(20)+12.2+SOUTH_SHIFT],
+ [24,riverZ(24)+14+SOUTH_SHIFT],
+ [28,riverZ(28)+12.4+SOUTH_SHIFT],
+ [31,riverZ(31)+8.8+SOUTH_SHIFT],
+ [34,riverZ(34)+10.4+SOUTH_SHIFT],
+ [38,riverZ(38)+7+SOUTH_SHIFT],
+ [eastEdge(viaductEndZ),viaductEndZ]
+];
+const viaduct=createViaduct();
+const viaductAnchor=viaduct.anchor;
+
+const mountainRay=new THREE.Raycaster();
+function mountainSurface(x,z){
+ mountainRay.set(V(x,80,z),V(0,-1,0));
+ const hit=mountainRay.intersectObjects(
+  mountainMeshes,false
+ )[0];
+ if(!hit){
+  return {
+   point:V(x,groundY(x,z),z),
+   normal:V(0,1,0)
+  };
+ }
+ if(groundY(x,z)>hit.point.y+.02){
+  return {
+   point:V(x,groundY(x,z),z),
+   normal:V(0,1,0)
+  };
+ }
+ const normal=hit.face.normal.clone()
+  .transformDirection(hit.object.matrixWorld);
+ if(normal.y<0)normal.negate();
+ return {point:hit.point.clone(),normal};
+}
+
+function createLookout(){
+ const p=SITE.A,samples=[];
+ for(const dx of [-p.w/2,p.w/2]){
+  for(const dz of [-p.d/2,p.d/2]){
+   samples.push(
+    mountainSurface(p.x+dx,p.z+dz).point.y
+   );
+  }
+ }
+ p.y=Math.max(...samples)+.08;
+ const g=new THREE.Group();
+ g.position.set(p.x,p.y,p.z);
+ world.add(g);
+ box(p.w,.055,p.d,0,0,0,0x766d58,g);
+ for(let x=-p.w/2+.08;x<p.w/2;x+=.1){
+  box(.008,.008,p.d,x,.032,0,0x968a70,g);
+ }
+ for(const side of [-1,1]){
+  box(p.w,.018,.018,0,.22,side*p.d/2,0x6b6453,g);
+  for(const x of [-p.w/2,0,p.w/2]){
+   box(.018,.24,.018,x,.1,side*p.d/2,0x6b6453,g);
+  }
+ }
+ for(const dx of [-p.w*.4,p.w*.4]){
+  for(const dz of [-p.d*.35,p.d*.35]){
+   const ground=mountainSurface(p.x+dx,p.z+dz).point.y;
+   if(p.y>ground){
+    beam(
+     V(p.x+dx,ground,p.z+dz),
+     V(p.x+dx,p.y,p.z+dz),
+     .025,0x6b6453
+    );
+   }
+  }
+ }
+ return V(p.x,p.y+.35,p.z);
+}
+const lookoutAnchor=createLookout();
+
+function createBoardwalk(){
+ for(let i=1;i<WALK.length;i++){
+  const a=WALK[i-1],b=WALK[i];
+  const steps=Math.ceil(
+   Math.hypot(b.x-a.x,b.z-a.z)/.075
+  );
+  const angle=Math.atan2(b.x-a.x,b.z-a.z);
+  for(let j=0;j<=steps;j++){
+   const t=j/steps;
+   const x=a.x+(b.x-a.x)*t;
+   const z=a.z+(b.z-a.z)*t;
+   const left=mountainSurface(
+    x-.07*Math.cos(angle),z+.07*Math.sin(angle)
+   ).point.y;
+   const right=mountainSurface(
+    x+.07*Math.cos(angle),z-.07*Math.sin(angle)
+   ).point.y;
+   const y=Math.max(left,right)+.028;
+   const tread=box(.15,.025,.09,x,y,z,0x615e50);
+   tread.rotation.y=angle;
+   if(i===1&&j===0&&SITE.A.y>y){
+    beam(V(x,y,z),V(x,SITE.A.y,z),.04,0x615e50);
+   }
+  }
+ }
+}
+createBoardwalk();
+
+function createMural(){
+ const p=SITE.B;
+ const surface=mountainSurface(p.x,p.z);
+ const c=document.createElement('canvas');
+ c.width=512;
+ c.height=320;
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#527a98';
+ ctx.fillRect(0,0,512,320);
+ for(let i=0;i<6;i++){
+  ctx.fillStyle=[
+   '#8caec2','#c2b47d','#d6d9cc'
+  ][i%3];
+  ctx.beginPath();
+  ctx.moveTo(i*100-40,40);
+  ctx.lineTo(i*100+85,100);
+  ctx.lineTo(i*100+25,290);
+  ctx.closePath();
+  ctx.fill();
+ }
+ const map=new THREE.CanvasTexture(c);
+ map.colorSpace=THREE.SRGBColorSpace;
+ const face=addMesh(
+  new THREE.PlaneGeometry(p.w,p.d),
+  new THREE.MeshLambertMaterial({
+   map,side:THREE.DoubleSide
+  })
+ );
+ face.quaternion.setFromUnitVectors(
+  V(0,0,1),surface.normal
+ );
+ face.position.copy(surface.point)
+  .addScaledVector(surface.normal,.09);
+ face.castShadow=false;
+ p.y=face.position.y;
+ window.mountainLandmarks={
+  mural:{
+   x:p.x,y:p.y,z:p.z,
+   width:p.w,height:p.d,
+   normal:surface.normal.toArray()
+  },
+  lookout:{
+   x:SITE.A.x,y:SITE.A.y,z:SITE.A.z,
+   width:SITE.A.w,depth:SITE.A.d
+  },
+  walkwayWidth:.15
+ };
+ return face.position.clone().add(V(0,.35,0));
+}
+const muralAnchor=createMural();
+
+function mani(x,z){
+ const y=groundY(x,z);
+ let height=0;
+ for(let i=0;i<5;i++){
+  const w=.115-i*.014,h=.014+random()*.006;
+  const o=box(
+   w,h,w*.76,
+   x+(random()-.5)*.008,
+   y+height+h/2+.006,
+   z+(random()-.5)*.008,
+   [0x899186,0xa4a89a,0x767f75][i%3]
+  );
+  o.rotation.y=(random()-.5)*.6;
+  height+=h;
+ }
+}
+for(let i=0;i<18;i++){
+ const a=random()*Math.PI*2;
+ const x=SITE.A.x+Math.cos(a)*(2.7+random()*.8);
+ const z=SITE.A.z+Math.sin(a)*(1.9+random()*.5);
+ if(islandR(x,z)<.98)mani(x,z);
+}
+for(let i=0;i<24;i++){
+ const x=-34+random()*62;
+ const z=riverZ(x)+(i%2?1:-1)*(3.2+random()*.45);
+ if(islandR(x,z)<.96)mani(x,z);
+}
+
+const crowns={
+ pine:new THREE.ConeGeometry(.6,1.6,8),
+ broad:new THREE.IcosahedronGeometry(.68,1)
+};
+function createTrees(){
+ const positions=[],normals=[],colors=[],indices=[];
+ function append(source,matrix,color){
+  const geometry=source.clone().applyMatrix4(matrix);
+  const p=geometry.attributes.position;
+  const n=geometry.attributes.normal;
+  const offset=positions.length/3;
+  const c=new THREE.Color(color);
+  for(let i=0;i<p.count;i++){
+   positions.push(p.getX(i),p.getY(i),p.getZ(i));
+   normals.push(n.getX(i),n.getY(i),n.getZ(i));
+   colors.push(c.r,c.g,c.b);
+  }
+  const index=geometry.index;
+  for(let i=0;i<(index?index.count:p.count);i++){
+   indices.push(offset+(index?index.getX(i):i));
+  }
+  geometry.dispose();
+ }
+ const dummy=new THREE.Object3D();
+ const trunk=new THREE.BoxGeometry(1,1,1);
+ for(const p of plan.trees){
+  const y=groundY(p.x,p.z);
+  const palette=p.pine?
+   [0x405746,0x506043,0x64704b,0x5b654b,0x4b5d4a]:
+   [0x72804e,0x8c915d,0xa09b65,0x7d8055,0x636f4b];
+
+  dummy.position.set(p.x,y+.4*p.s,p.z);
+  dummy.scale.set(.09*p.s,.8*p.s,.09*p.s);
+  dummy.updateMatrix();
+  append(trunk,dummy.matrix,0x75654e);
+
+  dummy.position.set(
+   p.x,y+(p.pine?1.2:1.05)*p.s,p.z
+  );
+  dummy.scale.set(p.s,p.pine?p.s:p.s*.91,p.s);
+  dummy.updateMatrix();
+  append(
+   crowns[p.pine?'pine':'broad'],
+   dummy.matrix,palette[p.color]
+  );
+ }
+ trunk.dispose();
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute(
+  'position',new THREE.Float32BufferAttribute(positions,3)
+ );
+ geometry.setAttribute(
+  'normal',new THREE.Float32BufferAttribute(normals,3)
+ );
+ geometry.setAttribute(
+  'color',new THREE.Float32BufferAttribute(colors,3)
+ );
+ geometry.setIndex(indices);
+ addMesh(geometry,new THREE.MeshLambertMaterial({
+  vertexColors:true,flatShading:true
+ }));
+}
+
+function fillOpenGround(){
+ const r=rng(3887);
+ let count=0;
+ for(let i=0;i<16000&&count<180;i++){
+  const p={
+   x:(r()*2-1)*41,
+   z:(r()*2-1)*33,
+   s:.75+r()*.65,
+   pine:r()<.4,
+   color:Math.floor(r()*5),
+   zone:'openGround'
+  };
+  if(
+   islandR(p.x,p.z)>.93||
+   Math.abs(p.z-riverZ(p.x))<3.5||
+   Math.abs(p.z-roadZ(p.x))<1.6
+  )continue;
+  if(
+   Math.abs(p.x-WEST_BRIDGE.x)<1&&
+   Math.abs(p.z-riverZ(WEST_BRIDGE.x))<7
+  )continue;
+  if([
+   SOUTH_HOUSE,SOUTH_TOWER,SITE.clinic,SITE.A,SITE.B
+  ].some(q=>
+   Math.abs(p.x-q.x)<(q.w||2.32)/2+.65&&
+   Math.abs(p.z-q.z)<(q.d||2.32)/2+.65
+  ))continue;
+  if(
+   Math.hypot(p.x-SITE.plaza.x,p.z-SITE.plaza.z)<
+    SITE.plaza.r+.6||
+   distanceToPath(p.x,p.z)<.7
+  )continue;
+  if(
+   [...plan.homes,...plan.shops].some(q=>
+    nearRect(p.x,p.z,q,.25)
+   )||
+   TOWERS.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<1.7)
+  )continue;
+  if(plan.trees.some(q=>
+   Math.hypot(p.x-q.x,p.z-q.z)<(p.s+q.s)*.55
+  ))continue;
+  if(VIADUCT.some(([x,z])=>
+   Math.hypot(p.x-x,p.z-z)<1.5
+  ))continue;
+  plan.trees.push(p);
+  count++;
+ }
+ plan.zoneCounts.openGround=count;
+}
+fillOpenGround();
+createTrees();
+
+const grass=[];
+for(let i=0;i<1700;i++){
+ const x=(random()*2-1)*42,z=(random()*2-1)*38;
+ if(
+  islandR(x,z)>.95||
+  Math.abs(z-riverZ(x))<3||
+  Math.abs(z-roadZ(x))<1.4||
+  distanceToPath(x,z)<.65||
+  Math.hypot(x-SITE.plaza.x,z-SITE.plaza.z)<
+   SITE.plaza.r+.5||
+  nearRect(x,z,SITE.A,.5)||
+  plan.homes.some(p=>nearRect(x,z,p,.1))
+ )continue;
+ const y=groundY(x,z)+.01,h=.04+random()*.1;
+ grass.push(
+  x-.035,y,z,
+  x+.035,y,z,
+  x,y+h,z+.01
+ );
+}
+const gg=new THREE.BufferGeometry();
+gg.setAttribute(
+ 'position',new THREE.Float32BufferAttribute(grass,3)
+);
+gg.computeVertexNormals();
+addMesh(gg,new THREE.MeshLambertMaterial({
+ color:0xa29b79,side:THREE.DoubleSide
+})).castShadow=false;
+
+const shadow=addMesh(
+ new THREE.PlaneGeometry(180,180),
+ new THREE.ShadowMaterial({opacity:.14}),
+ scene
+);
+shadow.rotation.x=-Math.PI/2;
+shadow.position.y=-3.2;
+shadow.castShadow=false;
+
+window.sceneMetrics={
+ base:{x:CFG.rx*2,z:CFG.rz*2},
+ villageShiftX:VILLAGE_SHIFT,
+ homes:plan.homes.length+1,
+ shops:plan.shops.length,
+ towers:TOWERS.length+1,
+ oldDistrictTowers:TOWERS.filter(t=>t.x<0).length,
+ trees:plan.trees.length,
+ treeZones:plan.zoneCounts,
+ roadTop:ROAD_Y+.14,
+ riverSurface:.265,
+ wallRise:ROAD_Y-.14,
+ mountainOriginZ:CFG.mountainZ,
+ landmarks:{
+  ...SITE,
+  westBridge:WEST_BRIDGE,
+  southHouse:SOUTH_HOUSE,
+  southTower:SOUTH_TOWER
+ },
+ viaduct:viaduct.metrics
+};
+if(
+ SITE.bridge.x!==13||
+ Math.abs(SITE.plaza.x+11.8)>.001||
+ TOWERS.length!==6||
+ CFG.roadY<1.5
+){
+ throw Error('Layered layout invariant failed');
+}
+
+const catHouse=plan.homes.filter(p=>
+ p.region==='middle'&&p.parapet
+).sort((a,b)=>
+ Math.hypot(a.x-5,a.z+9)-
+ Math.hypot(b.x-5,b.z+9)
+)[0];
+const catBase=Math.max(...[-1,1].flatMap(dx=>
+ [-1,1].map(dz=>
+  groundY(
+   catHouse.x+dx*catHouse.w/2,
+   catHouse.z+dz*catHouse.d/2
+  )
+ )
+))+
+ (onTerrace(catHouse.x,catHouse.z)?0:catHouse.lift)+
+ catHouse.h+.09;
+const catGroup=new THREE.Group();
+catGroup.position.set(catHouse.x,catBase,catHouse.z);
+world.add(catGroup);
+const catBody=addMesh(
+ new THREE.SphereGeometry(.16,10,8),
+ 0xb8aa93,catGroup
+);
+catBody.position.y=.2;
+catBody.scale.set(.85,1.15,.8);
+const catHead=addMesh(
+ new THREE.SphereGeometry(.12,10,8),
+ 0xc8baa3,catGroup
+);
+catHead.position.set(0,.4,.025);
+for(const side of [-1,1]){
+ const ear=addMesh(
+  new THREE.ConeGeometry(.055,.11,3),
+  0xb8aa93,catGroup
+ );
+ ear.position.set(side*.075,.51,.025);
+ box(
+  .023,.028,.014,side*.045,.414,.14,
+  0x42443a,catGroup
+ );
+}
+const tail=addMesh(
+ new THREE.TorusGeometry(.12,.035,6,12,Math.PI*1.3),
+ 0xa8977d,catGroup
+);
+tail.position.set(.12,.13,-.065);
+tail.rotation.x=.4;
+const catAnchor=V(catHouse.x,catBase+.75,catHouse.z);
+
+const villageHouse=plan.homes.filter(p=>
+ p.region==='middle'
+).sort((a,b)=>
+ Math.hypot(a.x-4,a.z+8)-
+ Math.hypot(b.x-4,b.z+8)
+)[0];
+const villageAnchor=V(
+ villageHouse.x,
+ groundY(villageHouse.x,villageHouse.z)+villageHouse.h+.35,
+ villageHouse.z
+);
+
+const landmarks=[
+ {
+  id:'01',
+  title:'"Wind-and-Rain" Covered Bridge',
+  image:'./assets/01.jpg',
+  description:'Spanning the turbulent Zagunao River, this "wind-and-rain" covered bridge is a common architectural form in the valleys of the Western Sichuan plateau, blending Tibetan and Qiang cultural characteristics. Its modern concrete piers and deck support a traditional Qiang-style corridor above, featuring vermilion wooden pillars and dark grey Chinese-style tubular tile hip-and-gable roofs. With guardrails and informational billboards on both sides, the bridge serves multiple functions: pedestrian passage, shelter from wind and rain, and a viewing platform. It acts as a vital link connecting both banks—such as National Highway 317 and the village—representing a modern continuation of the local Ancient Tea Horse Road culture and Qiang architectural art. The background features steep, rugged rocky mountains and a modern highway, completing this unique highland valley landscape.',
+  anchor:bridgeAnchor
+ },
+ {
+  id:'02',
+  title:'Tower',
+  image:'./assets/02.jpg',
+  description:'Standing in Taoping Qiang Village, Li County, the Qiang watchtower (known as "Qionglong") is the soul of this "Eastern Ancient Castle." Built with stone slabs and yellow clay, its walls taper from a wide base to a narrow top, forming a stable inverted-dipper shape. Standing about 30 meters tall with nine floors, it features shooting loopholes on each level and white stones on the roof for deity worship, serving defense, storage, and surveillance. Constructed without blueprints or plumb lines, it has withstood millennia of weathering and earthquakes, remaining a living fossil of Qiang architectural art.',
+  anchor:V(
+   west1Tower.x,
+   groundY(west1Tower.x,west1Tower.z)+west1Tower.h+.35,
+   west1Tower.z
+  )
+ },
+ {
+  id:'03',
+  title:'Sharang Square',
+  image:'./assets/03.jpg',
+  description:'Overlooking from above, Taoping Qiang Village’s stone watchtowers and dwellings cascade across the Zagunao River terraces, forming a maze-like defense system. The terraced site and machinery in the foreground document the post-2008 earthquake restoration that followed the principle of "repairing the old as old." As the world’s best-preserved Qiang architectural complex, its integration of watchtowers, underground water networks, and passages embodies ancient wisdom. Honored with a UNESCO Asia-Pacific award for heritage conservation, the reborn village testifies to the resilience and legacy of the "nation atop the clouds."',
+  anchor:plazaAnchor
+ },
+ {
+  id:'04',
+  title:'Villages',
+  image:'./assets/04.jpg',
+  description:"Wandering through the maze-like alleys of Taoping Old Qiang Village, you'll see weathered stone walls, staggered slate roofs, and rustic wooden balconies. With interconnected houses and an ancient underground water network, the layout blends daily life with military defense. Adorned with Qiang red ornaments and greenery, this \"Eastern Ancient Castle\"—standing firm for millennia—vividly embodies the Qiang people's wisdom of \"dwelling on mountains and building with stones.\"",
+  anchor:villageAnchor
+ },
+ {
+  id:'05',
+  title:'Traditional Chinese Medicine Clinic',
+  image:'./assets/05.jpg',
+  description:"Located in Taoping Town, the Li County Chinese & Qiang Medicine Culture Experience Center (the county's first) inherits Qiang-style stone walls, wooden windows, and striking red eaves, blending seamlessly with the ancient village. Serving as a \"prevention-first\" hub integrating medical care, cultural display, and wellness, it features zones for Qiang medicine heritage, physiotherapy, and herbal foot therapy, offering acupuncture, cupping, and massage. As a Sichuan elderly health base, it fills the gap in Qiang medical culture, bringing millennia-old wisdom to locals by the Zagunao River and merging intangible heritage with community well-being.",
+  anchor:clinicAnchor
+ },
+ {
+  id:'06',
+  title:'Modern Viaducts',
+  image:'./assets/06.jpg',
+  description:'Overlooking the Zagunao River Valley, steep cliffs frame the rushing river, while modern viaducts (Rongchang Expressway/G4217) wind through like dragons alongside villages and National Highway 317. Along this "Tibetan-Qiang Corridor," ancient Qiang watchtowers stand atop mountains as modern transport arteries cut through the gorge. This landscape blends the legacy of the Ancient Tea Horse Road with today’s connectivity, merging natural grandeur with profound cultural depth.',
+  anchor:viaductAnchor
+ }
+];
+const southTowerAnchor=V(
+ SOUTH_TOWER.x,
+ groundY(SOUTH_TOWER.x,SOUTH_TOWER.z)+SOUTH_TOWER.h+.35,
+ SOUTH_TOWER.z
+);
+const catLandmark={
+ id:'08',
+ title:'cat',
+ image:'./assets/08.jpg',
+ description:'On the staggered stone alleys and wooden bridges of Taoping Old Village, an orange tabby cat basks in the plateau sun, curled up on the sun-dappled stone slabs.',
+ anchor:catAnchor
+};
+landmarks.push(
+ {
+  id:'07',
+  title:'Tower',
+  description:'',
+  image:'./assets/07.jpg',
+  anchor:southTowerAnchor
+ },
+ catLandmark,
+ {
+  id:'09',
+  title:'Ram Totem Mural',
+  description:'The massive mural on the retaining wall centers on an abstractly painted "ram head," accompanied by auspicious clouds and flowing water, highlighting the ancient "sheep totem" belief of the Qiang (the etymology of "Qiang" relates to sheep and humans). Below, stacked stone mani piles carry the animistic nature worship and prayers of the Tibetan-Qiang corridor. Under the blue sky, the rugged stone wall and vibrant totems complement each other; the white stones and rubble piled for blessing witness the Qiang people\'s eternal wish for peace and auspiciousness in the Zagunao River Valley.',
+  image:'./assets/09.jpg',
+  anchor:muralAnchor
+ }
+);
+landmarks.sort((a,b)=>a.id.localeCompare(b.id));
+
+const pins=[];
+const labels=document.getElementById('labels');
+
+
+const card=document.getElementById('infoCard');
+const shade=document.getElementById('cardShade');
+const image=document.getElementById('cardImage');
+const missing=document.getElementById('imageMissing');
+const cardState={mode:null,id:null,returnFocus:null};
+const tour={
+ active:false,index:-1,phase:'idle',
+ until:0,savedDamping:true
+};
+const tourButton=document.getElementById('tourStart');
+const tourStatus=document.getElementById('tourStatus');
+let cameraFlight=null,suppressTourClick=false;
+
+function hideCard(restoreFocus=false){
+ card.classList.remove('open');
+ shade.classList.remove('open');
+ card.setAttribute('aria-hidden','true');
+ card.inert=true;
+ cardState.mode=null;
+ cardState.id=null;
+ if(restoreFocus&&cardState.returnFocus?.isConnected){
+  cardState.returnFocus.focus({preventScroll:true});
+ }
+ cardState.returnFocus=null;
+}
+function showCard(place,mode='manual',trigger=null){
+ cardState.mode=mode;
+ cardState.id=place.id;
+ cardState.returnFocus=trigger;
+
+ document.getElementById('cardTitle').textContent=place.title;
+ document.getElementById('cardDescription').textContent=
+  place.description;
+ document.getElementById('cardDescription').hidden=
+  !place.description;
+ document.getElementById('cardEyebrow').textContent=
+  (mode==='tour'?'AUTO TOUR / ':'FIELD NOTES / ')+place.id;
+ document.getElementById('cardCaption').textContent=
+  mode==='tour'?
+   '停留 3 秒 · 点击任意位置或按键退出导览':
+   '拖拽旋转 · 滚轮缩放 · Esc 关闭';
+
+ image.hidden=false;
+ missing.hidden=true;
+ image.alt=place.title;
+ image.onload=()=>{
+  image.hidden=false;
+  missing.hidden=true;
+ };
+ image.onerror=()=>{
+  image.hidden=true;
+  missing.hidden=false;
+ };
+ image.src=place.image;
+
+ card.inert=false;
+ card.classList.add('open');
+ card.setAttribute('aria-hidden','false');
+ shade.classList.toggle('open',mode==='manual');
+}
+
+function animateView(position,target,zoom,onArrive=null){
+ const damping=controls.enableDamping;
+ controls.enableDamping=false;
+ controls.update();
+ controls.enableDamping=damping;
+ cameraFlight={
+  started:performance.now(),
+  duration:1400,
+  fromPosition:camera.position.clone(),
+  fromTarget:controls.target.clone(),
+  fromZoom:camera.zoom,
+  toPosition:position.clone(),
+  toTarget:target.clone(),
+  toZoom:Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,zoom)),
+  onArrive
+ };
+}
+function flyTo(anchor,zoom=2,onArrive=null){
+ const target=anchor.clone().add(V(0,-1,0));
+ animateView(
+  target.clone().add(V(0,62,78)),
+  target,zoom,onArrive
+ );
+}
+function resetNorthView(){
+ stopTour();
+ hideCard();
+ animateView(
+  homeView.position,homeView.target,homeView.zoom
+ );
+}
+function focus(anchor,zoom=2){
+ flyTo(anchor,zoom);
+}
+function stopTour(){
+ if(!tour.active)return;
+ tour.active=false;
+ tour.phase='idle';
+ tour.until=0;
+ cameraFlight=null;
+ controls.enabled=true;
+ controls.enableDamping=tour.savedDamping;
+ controls.update();
+ if(cardState.mode==='tour')hideCard();
+ tourButton.textContent='▶ Replay Tour';
+ tourButton.setAttribute('aria-pressed','false');
+ tourStatus.textContent='导览结束，已恢复鼠标操作';
+}
+function visitTour(index){
+ if(!tour.active)return;
+ if(index>=landmarks.length){
+  stopTour();
+  return;
+ }
+ tour.index=index;
+ tour.phase='flying';
+ hideCard();
+ const place=landmarks[index];
+ tourStatus.textContent='前往 '+place.id+' '+place.title;
+ flyTo(place.anchor,ZOOM_MAX,()=>{
+  if(!tour.active||tour.index!==index)return;
+  tour.phase='holding';
+  tour.until=performance.now()+3000;
+  showCard(place,'tour');
+  tourStatus.textContent=
+   '第 '+(index+1)+' 站，共 '+landmarks.length+
+   ' 站：'+place.title;
+ });
+}
+function startTour(){
+ hideCard();
+ cameraFlight=null;
+ tour.savedDamping=controls.enableDamping;
+ controls.enableDamping=false;
+ controls.update();
+ controls.enabled=false;
+ tour.active=true;
+ tourButton.textContent='■ Stop Tour';
+ tourButton.setAttribute('aria-pressed','true');
+ visitTour(0);
+}
+function updateNavigation(now){
+ if(cameraFlight){
+  const flight=cameraFlight;
+  const t=Math.min(
+   1,(now-flight.started)/flight.duration
+  );
+  const ease=t*t*(3-2*t);
+  camera.position.lerpVectors(
+   flight.fromPosition,flight.toPosition,ease
+  );
+  controls.target.lerpVectors(
+   flight.fromTarget,flight.toTarget,ease
+  );
+  camera.zoom=
+   flight.fromZoom+
+   (flight.toZoom-flight.fromZoom)*ease;
+  camera.updateProjectionMatrix();
+  if(t===1){
+   cameraFlight=null;
+   flight.onArrive?.();
+  }
+ }
+ if(
+  tour.active&&tour.phase==='holding'&&
+  now>=tour.until
+ ){
+  visitTour(tour.index+1);
+ }
+}
+function interruptTour(event){
+ if(!tour.active)return;
+ if(
+  event.target.closest?.('#tourStart')&&
+  (
+   event.type==='pointerdown'||
+   event.key==='Enter'||event.key===' '
+  )
+ ){
+  suppressTourClick=true;
+ }
+ stopTour();
+}
+document.addEventListener('pointerdown',interruptTour,true);
+document.addEventListener('keydown',interruptTour,true);
+
+tourButton.onclick=()=>{
+ if(suppressTourClick){
+  suppressTourClick=false;
+  return;
+ }
+ if(tour.active)stopTour();
+ else startTour();
+};
+document.getElementById('cardClose').onclick=()=>{
+ hideCard(true);
+};
+shade.onclick=()=>hideCard(true);
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')hideCard(true);
+});
+renderer.domElement.addEventListener('pointerdown',()=>{
+ if(!tour.active)cameraFlight=null;
+});
+
+function pin(n,text,anchor,place=null){
+ const el=document.createElement('button');
+ el.className='pin';
+ const number=document.createElement('b');number.textContent=String(n).padStart(2,'0');
+ const shortNames={'01':'Covered Bridge','02':'Watchtower','03':'Sharang Square','04':'Villages','05':'Medicine Centre','06':'Modern Viaducts','07':'Watchtower','08':'Village Cat','09':'Ram Totem Mural'};
+ const name=document.createElement('span');name.textContent=shortNames[n]||text;
+ el.title=text;el.append(number,name);
+ el.setAttribute('aria-label','查看'+text);
+ el.onclick=()=>{
+  focus(anchor,ZOOM_MAX);
+  if(place)showCard(place,'manual',el);
+  else hideCard();
+ };
+ labels.append(el);
+ pins.push({id:place?.id,el,anchor,visible:true,width:0,height:0});
+}
+for(const place of landmarks){
+ pin(place.id,place.title,place.anchor,place);
+}
+document.getElementById('reset').onclick=resetNorthView;
+document.getElementById('compassReset').onclick=resetNorthView;
+tourButton.disabled=false;
+
+window.addEventListener('resize',()=>pins.forEach(p=>{p.width=0;p.height=0;}));
+document.fonts?.ready.then(()=>pins.forEach(p=>{p.width=0;p.height=0;}));
+const ray=new THREE.Raycaster();
+const screen=new THREE.Vector3();
+const direction=new THREE.Vector3();
+let frame=0;
+
+// Keep the small rooftop observation point visible before placing nearby signs.
+const displayPins=[...pins].sort((a,b)=>Number(b.id==='08')-Number(a.id==='08'));
+function updatePins(){
+ frame++;
+ const occupied=[];
+ const w=stage.clientWidth,h=stage.clientHeight;
+ const shifts=[[0,0],[0,-22],[-18,-10],[18,-10],[-28,0],[28,0],[0,-44],[-32,-28],[32,-28],[0,22]];
+ function rectangle(x,y,pw,ph){
+  return {
+   left:x-pw/2,
+   right:x+pw/2,
+   top:y-ph,
+   bottom:y
+  };
+ }
+ function free(r){
+  return r.left>5&&r.right<w-5&&
+   r.top>5&&r.bottom<h-5&&
+   !occupied.some(o=>
+    r.left<o.right+5&&r.right>o.left-5&&
+    r.top<o.bottom+5&&r.bottom>o.top-5
+   );
+ }
+ for(const p of displayPins){
+  screen.copy(p.anchor).project(camera);
+  if(frame%9===1){
+   ray.setFromCamera(
+    new THREE.Vector2(screen.x,screen.y),camera
+   );
+   ray.far=Math.max(
+    0,direction.copy(p.anchor).sub(ray.ray.origin)
+     .dot(ray.ray.direction)-.15
+   );
+   p.visible=ray.intersectObjects(
+    mountainMeshes,false
+   ).length===0;
+  }
+  p.el.hidden=! (
+   p.visible&&Math.abs(screen.x)<1&&
+   Math.abs(screen.y)<1&&
+   screen.z>-1&&screen.z<1
+  );
+  if(p.el.hidden)continue;
+
+  const x=(screen.x*.5+.5)*w;
+  const y=(-screen.y*.5+.5)*h;
+  const labelX=x,labelY=y-6;
+  // Keep every label close to its projected 3D anchor; never relocate across the screen.
+  const pw=p.width||(p.width=p.el.offsetWidth),ph=p.height||(p.height=p.el.offsetHeight);
+  let placement=null;
+  for(const [dx,dy] of shifts){
+   const cx=labelX+dx,cy=labelY+dy,r=rectangle(cx,cy,pw,ph);
+   if(free(r)){placement={x:cx,y:cy,r};break;}
+  }
+  // Hide crowded/off-screen labels rather than pinning them to the viewport edge.
+  if(!placement){p.el.hidden=true;continue;}
+  p.el.style.left=placement.x+'px';
+  p.el.style.top=placement.y+'px';
+  occupied.push(placement.r);
+
+
+ }
+}
+
+function measureInitialView(){
+ world.updateMatrixWorld(true);
+ const center=new THREE.Box3().setFromObject(world)
+  .getCenter(new THREE.Vector3());
+ controls.target.copy(center);
+ camera.position.copy(center).add(V(0,58,83));
+ controls.update();
+ camera.updateMatrixWorld(true);
+
+ const projected=new THREE.Box3();
+ const point=new THREE.Vector3();
+ const matrix=new THREE.Matrix4();
+
+ world.traverse(object=>{
+  if(!object.isMesh||!object.visible)return;
+  const geometry=object.geometry;
+  if(!geometry.boundingBox)geometry.computeBoundingBox();
+  const box=geometry.boundingBox;
+  if(!box||box.isEmpty())return;
+  matrix.copy(object.matrixWorld);
+  for(const x of [box.min.x,box.max.x]){
+   for(const y of [box.min.y,box.max.y]){
+    for(const z of [box.min.z,box.max.z]){
+     point.set(x,y,z)
+      .applyMatrix4(matrix)
+      .applyMatrix4(camera.matrixWorldInverse);
+     projected.expandByPoint(point);
+    }
+   }
+  }
+ });
+ const size=projected.getSize(new THREE.Vector3());
+ const middle=projected.getCenter(new THREE.Vector3());
+ const shift=V(middle.x,middle.y,0)
+  .applyQuaternion(camera.quaternion);
+ controls.target.add(shift);
+ camera.position.add(shift);
+ controls.update();
+ camera.updateMatrixWorld(true);
+ return {width:size.x,height:size.y};
+}
+const initialFrame=measureInitialView();
+function fittedHeight(width,height,aspect){
+ return Math.max(height,width/aspect)/INITIAL_COVERAGE;
+}
+function resize(){
+ const w=window.innerWidth;
+ const h=window.innerHeight;
+ const aspect=w/h;
+ const view=fittedHeight(
+  initialFrame.width,initialFrame.height,aspect
+ )*INITIAL_ZOOM;
+
+ camera.left=-view*aspect/2;
+ camera.right=view*aspect/2;
+ camera.top=view/2;
+ camera.bottom=-view/2;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+
+ window.initialView={
+  zoom:INITIAL_ZOOM,
+  targetCoverage:INITIAL_COVERAGE,
+  modelWidth:initialFrame.width,
+  modelHeight:initialFrame.height,
+  widthCoverage:
+   initialFrame.width*INITIAL_ZOOM/(view*aspect),
+  heightCoverage:
+   initialFrame.height*INITIAL_ZOOM/view
+ };
+}
+window.addEventListener('resize',resize);
+resize();
+camera.zoom=INITIAL_ZOOM;
+camera.updateProjectionMatrix();
+controls.saveState();
+
+const homeView={
+ position:camera.position.clone(),
+ target:controls.target.clone(),
+ zoom:camera.zoom
+};
+status.remove();
+
+const flowRandom=rng(20261113),flowCount=120;
+const flowParticles=Array.from({length:flowCount},()=>({
+ x:-40+flowRandom()*80,
+ lateral:(flowRandom()-.5)*4.2,
+ speed:.7+flowRandom()*.8,
+ length:.2+flowRandom()*.35,
+ phase:flowRandom()*6
+}));
+const flowPositions=new Float32Array(flowCount*18);
+const flowGeometry=new THREE.BufferGeometry();
+flowGeometry.setAttribute(
+ 'position',
+ new THREE.BufferAttribute(flowPositions,3)
+  .setUsage(THREE.DynamicDrawUsage)
+);
+const riverFlow=addMesh(
+ flowGeometry,
+ new THREE.MeshBasicMaterial({
+  color:0xd9e9e2,
+  transparent:true,
+  opacity:.78,
+  side:THREE.DoubleSide
+ })
+);
+riverFlow.castShadow=false;
+riverFlow.receiveShadow=false;
+riverFlow.frustumCulled=false;
+
+function updateRiverFlow(t){
+ let offset=0;
+ for(const p of flowParticles){
+  const x=-40+((p.x+40+t*p.speed)%80);
+  const z=riverZ(x)+p.lateral;
+  const y=.3+Math.sin(t*3+p.phase)*.012;
+  const angle=Math.atan(
+   (riverZ(x+.05)-riverZ(x-.05))/.1
+  );
+  const c=Math.cos(angle),n=Math.sin(angle);
+  const length=islandR(x,z)<.98?p.length:0;
+  const width=.045+Math.sin(t*2+p.phase)*.012;
+  for(const [a,b]of [
+   [-1,-1],[1,-1],[1,1],
+   [-1,-1],[1,1],[-1,1]
+  ]){
+   const dx=a*length/2,dz=b*width/2;
+   flowPositions[offset++]=x+dx*c-dz*n;
+   flowPositions[offset++]=y;
+   flowPositions[offset++]=z+dx*n+dz*c;
+  }
+ }
+ flowGeometry.attributes.position.needsUpdate=true;
+}
+updateRiverFlow(0);
+
+const compassNeedle=document.getElementById('compassNeedle');
+const zoomSlider=document.getElementById('zoomSlider');
+const zoomValue=document.getElementById('zoomValue');
+
+function zoomFromSlider(value){
+ return ZOOM_MIN+(ZOOM_MAX-ZOOM_MIN)*value/100;
+}
+function sliderFromZoom(zoom){
+ return Math.max(0,Math.min(
+  100,(zoom-ZOOM_MIN)/(ZOOM_MAX-ZOOM_MIN)*100
+ ));
+}
+let lastZoomDisplay='';
+function updateCompassAndZoom(){
+ compassNeedle.style.transform=
+  'rotate('+(-controls.getAzimuthalAngle()*180/Math.PI)+'deg)';
+ const value=sliderFromZoom(camera.zoom);
+ const key=value.toFixed(2);
+ if(key!==lastZoomDisplay){
+  zoomSlider.value=String(value);
+  zoomSlider.style.setProperty('--progress',value+'%');
+  zoomValue.textContent=camera.zoom.toFixed(2)+'×';
+  lastZoomDisplay=key;
+ }
+}
+zoomSlider.addEventListener('input',()=>{
+ stopTour();
+ cameraFlight=null;
+ controls.enabled=true;
+ camera.zoom=zoomFromSlider(Number(zoomSlider.value));
+ camera.updateProjectionMatrix();
+ controls.update();
+ updateCompassAndZoom();
+});
+updateCompassAndZoom();
+
+let paused=false;
+let time=0;
+const clock=new THREE.Clock();
+const motion=document.getElementById('motion');
+
+function updateMotion(){
+ motion.textContent=paused?
+  '▷ Play Wind & Water':
+  'Ⅱ Pause Wind & Water';
+ motion.setAttribute('aria-pressed',String(paused));
+}
+updateMotion();
+motion.onclick=()=>{
+ paused=!paused;
+ updateMotion();
+};
+
+const renderFrame=()=>{
+ const dt=Math.min(clock.getDelta(),.05);
+ if(!paused)time+=dt;
+
+ for(const f of flags){
+  const p=f.o.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const u=(p.getX(i)+.34*f.s)/(.68*f.s);
+   p.setZ(
+    i,Math.sin(u*7-time*2.6+f.phase)*.08*f.s*u
+   );
+  }
+  p.needsUpdate=true;
+  f.o.geometry.computeVertexNormals();
+ }
+ for(const f of foams){
+  f.o.position.y=.3+Math.sin(time*3+f.phase)*.013;
+  f.o.scale.x=.9+Math.sin(time*2.5+f.phase)*.15;
+  f.o.position.x=f.x+Math.sin(time*2+f.phase)*.025;
+ }
+
+ updateRiverFlow(time);
+ updateNavigation(performance.now());
+ controls.update();
+ updateCompassAndZoom();
+ updatePins();
+ renderer.render(scene,camera);
+};
+
+// The host controls rendering when this capsule scene is visible.
+let sceneActive=false,suspendedAt=performance.now();
+function setSceneActive(active){
+ if(active===sceneActive)return;
+ sceneActive=active;
+ if(active){
+  const elapsed=performance.now()-suspendedAt;
+  if(cameraFlight)cameraFlight.started+=elapsed;
+  if(tour.active&&tour.phase==='holding')tour.until+=elapsed;
+  clock.getDelta();
+  renderer.setAnimationLoop(renderFrame);
+ }else{
+  suspendedAt=performance.now();
+  renderer.setAnimationLoop(null);
+ }
+}
+window.addEventListener('message',event=>{
+ if(event.source!==parent||event.data?.type!=='taoping-visibility')return;
+ setSceneActive(Boolean(event.data.active));
+});
+parent.postMessage({type:'taoping-ready'},'*');
+
+
+}catch(error){
+ console.error(error);
+ status.textContent=
+  '地图加载失败：'+(error?.message||String(error));
+}
+</script>
+</body>
+</html>
